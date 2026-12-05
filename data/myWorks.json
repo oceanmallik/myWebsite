@@ -343,40 +343,5 @@
 				"contribution": "Lead Developer"
 			}
 		]
-	},
-	{
-		"id": "link-tree",
-		"title": "All links at one place",
-		"category": "web",
-		"featured": false,
-		"description": "A website showing all the links of user, usable as a digital way to provide contact information.",
-		"stack": [
-			"HTML",
-			"CSS",
-			"JavaScript"
-		],
-		"status": "Completed",
-		"screenshots": [
-			"assets/images/works/links.png"
-		],
-		"links": [
-			{
-				"label": "Github Code",
-				"url": "https://github.com/oceanmallik/myLink"
-			},
-			{
-				"label": "Live Website",
-				"url": "https://link.oceanmallik.com/"
-			}
-		],
-		"contributors": [
-			{
-				"name": "Ocean Mallik",
-				"image": "assets/images/me.jpg",
-				"link": "https://github.com/oceanmallik",
-				"url": "https://github.com/oceanmallik",
-				"contribution": "Lead Developer"
-			}
-		]
 	}
 ]
