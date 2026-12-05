@@ -594,8 +594,14 @@
         document.body.style.overflow = 'hidden';
     }
 
-    /* --- Demo Video Modal Lightbox --- */
-    let videoModalEl = null;
+    /* --- Inline Project Demo Video Playback --- */
+    function escapeHtmlAttr(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
 
     function parseVideoUrl(url) {
         if (!url || typeof url !== 'string') return null;
@@ -607,7 +613,7 @@
         if (ytMatch) {
             return {
                 type: 'youtube',
-                embedUrl: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
+                embedUrl: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&playsinline=1`,
                 rawUrl: trimmed
             };
         }
@@ -639,145 +645,133 @@
         };
     }
 
-    function initVideoModal() {
-        if (videoModalEl) return;
+    function stopInlineVideo(cardEl) {
+        if (!cardEl) return;
 
-        videoModalEl = document.createElement('div');
-        videoModalEl.id = 'video-modal';
-        videoModalEl.className = 'video-modal';
-        videoModalEl.setAttribute('role', 'dialog');
-        videoModalEl.setAttribute('aria-modal', 'true');
-        videoModalEl.setAttribute('aria-labelledby', 'video-modal-heading');
-        videoModalEl.innerHTML = `
-            <div class="video-modal-panel">
-                <div class="video-modal-header">
-                    <h3 class="video-modal-title" id="video-modal-heading">
-                        <i class="fas fa-circle-play" aria-hidden="true"></i>
-                        <span id="video-modal-title-text">Demo Video</span>
-                    </h3>
-                    <button type="button" class="video-modal-close" id="video-modal-close" aria-label="Close Video" title="Close Video">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                </div>
-                <div class="video-modal-body" id="video-modal-body"></div>
-                <div class="video-modal-footer">
-                    <span class="video-modal-subtitle" id="video-modal-subtitle">Project Demonstration</span>
-                    <div class="video-modal-actions">
-                        <a id="video-modal-external" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display: none;">
-                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open External Video
-                        </a>
-                        <button type="button" class="btn btn-secondary" id="video-modal-close-btn">Close</button>
-                    </div>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(videoModalEl);
-
-        const closeBtn = videoModalEl.querySelector('#video-modal-close');
-        const closeActionBtn = videoModalEl.querySelector('#video-modal-close-btn');
-
-        const closeVideoModal = () => {
-            videoModalEl.classList.remove('show');
-            document.body.style.overflow = '';
-            setTimeout(() => {
-                const body = document.getElementById('video-modal-body');
-                if (body) body.innerHTML = '';
-            }, 300);
-        };
-
-        if (closeBtn) closeBtn.addEventListener('click', closeVideoModal);
-        if (closeActionBtn) closeActionBtn.addEventListener('click', closeVideoModal);
-
-        videoModalEl.addEventListener('click', (event) => {
-            if (event.target === videoModalEl) {
-                closeVideoModal();
+        const stageEl = cardEl.querySelector('[data-video-stage="true"]');
+        if (stageEl) {
+            stageEl.classList.remove('is-playing-video');
+            const existingWrap = stageEl.querySelector('.inline-video-player-wrap');
+            if (existingWrap) {
+                existingWrap.remove();
             }
-        });
+        }
 
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && videoModalEl.classList.contains('show')) {
-                closeVideoModal();
+        const mediaWrap = cardEl.querySelector('.featured-media-area, .showcase-media');
+        if (mediaWrap) {
+            mediaWrap.classList.remove('is-playing-video');
+        }
+
+        cardEl.classList.remove('is-playing-video');
+        delete cardEl.dataset.activeVideoUrl;
+
+        cardEl.querySelectorAll('[data-video-action="true"]:not(.thumbnail-play-btn)').forEach((btn) => {
+            btn.classList.remove('is-active');
+            if (btn.dataset.originalHtml) {
+                btn.innerHTML = btn.dataset.originalHtml;
+                delete btn.dataset.originalHtml;
             }
         });
     }
 
-    function openVideoModal(project, videoUrl) {
-        initVideoModal();
+    function stopAllInlineVideos(exceptCard = null) {
+        document.querySelectorAll('.is-playing-video[data-id], article.is-playing-video').forEach((card) => {
+            if (card !== exceptCard) {
+                stopInlineVideo(card);
+            }
+        });
+    }
 
-        const titleTextEl = document.getElementById('video-modal-title-text');
-        const bodyEl = document.getElementById('video-modal-body');
-        const subtitleEl = document.getElementById('video-modal-subtitle');
-        const externalEl = document.getElementById('video-modal-external');
+    function playInlineVideo(cardEl, project, videoUrl) {
+        if (!cardEl) return;
+
+        // Toggle off if clicking the same active video button again
+        if (cardEl.classList.contains('is-playing-video') && (cardEl.dataset.activeVideoUrl || '') === (videoUrl || '')) {
+            stopInlineVideo(cardEl);
+            return;
+        }
+
+        const stageEl = cardEl.querySelector('[data-video-stage="true"]');
+        if (!stageEl) return;
+
+        stopAllInlineVideos(cardEl);
+        stopInlineVideo(cardEl);
 
         const projectTitle = (project && project.title) ? project.title : 'Project';
-        if (titleTextEl) titleTextEl.textContent = `${projectTitle} — Demo Video`;
-        if (subtitleEl) subtitleEl.textContent = project.category ? `Category: ${project.category.charAt(0).toUpperCase() + project.category.slice(1)}` : 'Project Demonstration';
-
+        const safeTitleAttr = escapeHtmlAttr(projectTitle);
         const parsed = parseVideoUrl(videoUrl);
 
-        if (bodyEl) {
-            if (parsed && (parsed.type === 'youtube' || parsed.type === 'vimeo')) {
-                bodyEl.innerHTML = `
-                    <div class="video-modal-container">
-                        <iframe src="${parsed.embedUrl}" title="${projectTitle} Demo Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                    </div>
-                `;
-            } else if (parsed && parsed.type === 'direct') {
-                bodyEl.innerHTML = `
-                    <div class="video-modal-container">
-                        <video controls autoplay playsinline class="video-modal-player">
-                            <source src="${parsed.embedUrl}">
-                            Your browser does not support HTML video.
-                        </video>
-                    </div>
-                `;
-            } else {
-                // Video Coming Soon / URL not set yet placeholder
-                const links = Array.isArray(project && project.links) ? project.links : [];
-                const otherLinks = links.filter((l) => {
-                    const lbl = (l.label || '').toLowerCase();
-                    return !lbl.includes('video') && !lbl.includes('demo') && l.url && l.url.trim() && l.url !== '#';
-                });
-
-                let otherLinksHtml = '';
-                if (otherLinks.length > 0) {
-                    otherLinksHtml = otherLinks.map((l) => `
-                        <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 14px;">
-                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> ${l.label}
+        let playerInnerHtml = '';
+        if (parsed && (parsed.type === 'youtube' || parsed.type === 'vimeo')) {
+            playerInnerHtml = `
+                <iframe
+                    src="${escapeHtmlAttr(parsed.embedUrl)}"
+                    title="${safeTitleAttr} Demo Video"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"
+                ></iframe>
+            `;
+        } else if (parsed && parsed.type === 'direct') {
+            playerInnerHtml = `
+                <video controls autoplay playsinline class="inline-video-element">
+                    <source src="${escapeHtmlAttr(parsed.embedUrl)}">
+                    Your browser does not support HTML video.
+                </video>
+            `;
+        } else {
+            playerInnerHtml = `
+                <div class="inline-video-placeholder">
+                    <i class="fas fa-circle-play" aria-hidden="true"></i>
+                    <h4>${parsed ? 'External Demo Video' : 'Demo Video Coming Soon'}</h4>
+                    <p>${parsed
+                        ? `Watch the demonstration for <strong>${escapeHtmlAttr(projectTitle)}</strong> externally.`
+                        : `The demonstration video for <strong>${escapeHtmlAttr(projectTitle)}</strong> will be available here shortly.`
+                    }</p>
+                    ${parsed && parsed.rawUrl ? `
+                        <a href="${escapeHtmlAttr(parsed.rawUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary inline-video-external-btn">
+                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open Video
                         </a>
-                    `).join('');
-                }
-
-                bodyEl.innerHTML = `
-                    <div class="video-modal-placeholder">
-                        <div class="video-modal-placeholder-icon">
-                            <i class="fas fa-circle-play" aria-hidden="true"></i>
-                        </div>
-                        <h4>Demo Video Coming Soon</h4>
-                        <p>The demonstration video for <strong>${projectTitle}</strong> is currently being prepared and will be available here shortly.</p>
-                        ${otherLinksHtml ? `
-                        <div style="margin-top: 6px;">
-                            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 8px;">Explore project resources:</span>
-                            <div class="video-modal-placeholder-links">${otherLinksHtml}</div>
-                        </div>
-                        ` : ''}
-                    </div>
-                `;
-            }
+                    ` : ''}
+                </div>
+            `;
         }
 
-        if (externalEl) {
-            if (parsed && parsed.rawUrl) {
-                externalEl.href = parsed.rawUrl;
-                externalEl.style.display = 'inline-flex';
-            } else {
-                externalEl.style.display = 'none';
-            }
+        const wrap = document.createElement('div');
+        wrap.className = 'inline-video-player-wrap';
+        wrap.innerHTML = `
+            ${playerInnerHtml}
+            <button type="button" class="inline-video-close" data-video-close="true" aria-label="Close video and show project thumbnail" title="Close Video">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        `;
+
+        stageEl.appendChild(wrap);
+        stageEl.classList.add('is-playing-video');
+
+        const mediaWrap = cardEl.querySelector('.featured-media-area, .showcase-media');
+        if (mediaWrap) {
+            mediaWrap.classList.add('is-playing-video');
         }
 
-        videoModalEl.classList.add('show');
-        document.body.style.overflow = 'hidden';
+        cardEl.classList.add('is-playing-video');
+        cardEl.dataset.activeVideoUrl = videoUrl || '';
+
+        cardEl.querySelectorAll('[data-video-action="true"]:not(.thumbnail-play-btn)').forEach((btn) => {
+            if (!btn.dataset.originalHtml) {
+                btn.dataset.originalHtml = btn.innerHTML;
+            }
+            btn.classList.add('is-active');
+            btn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i><span>Close Video</span>';
+        });
     }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            stopAllInlineVideos();
+        }
+    });
 
     /* --- Reusable Supabase-Style Bento Feature Card Component --- */
     function formatDescriptionWithKeyPhrase(desc, techArr = [], fallbackTerm = '') {
@@ -1057,6 +1051,60 @@
             return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
         };
 
+        const classifyProjectLink = (link, category) => {
+            const lLower = (link && link.label ? link.label : '').toLowerCase();
+            const uLower = (link && link.url ? link.url : '').toLowerCase();
+            let iconClass = 'fas fa-arrow-up-right-from-square';
+            let isPrimary = false;
+            let isVideo = false;
+
+            if (lLower.includes('github') || uLower.includes('github.com')) {
+                iconClass = 'fab fa-github';
+            } else if (lLower.includes('video') || lLower.includes('demo') || uLower.includes('vimeo')) {
+                iconClass = 'fas fa-circle-play';
+                isVideo = true;
+            } else if (uLower.includes('youtube.com') || uLower.includes('youtu.be') || lLower.includes('youtube')) {
+                iconClass = 'fab fa-youtube';
+                isVideo = true;
+            } else if (lLower.includes('play') || lLower.includes('store') || uLower.includes('google.com')) {
+                iconClass = 'fab fa-google-play';
+                isPrimary = true;
+            } else if (lLower.includes('game') || category === 'game') {
+                iconClass = 'fas fa-gamepad';
+                isPrimary = true;
+            } else if (lLower.includes('live') || lLower.includes('visit') || lLower.includes('web') || lLower.includes('site')) {
+                iconClass = 'fas fa-external-link-alt';
+                isPrimary = true;
+            }
+
+            return { iconClass, isPrimary, isVideo };
+        };
+
+        const buildThumbnailPlayButton = (project, links, category) => {
+            const videoLink = links.find((l) => classifyProjectLink(l, category).isVideo);
+            if (!videoLink || !parseVideoUrl(videoLink.url)) return '';
+
+            const safeTitle = escapeHtmlAttr(project.title || 'Project');
+            const safeId = escapeHtmlAttr(project.id || '');
+            const safeUrl = escapeHtmlAttr(videoLink.url || '');
+
+            return `
+                <button
+                    type="button"
+                    class="thumbnail-play-btn"
+                    data-video-action="true"
+                    data-project-id="${safeId}"
+                    data-video-url="${safeUrl}"
+                    aria-label="Play demo video for ${safeTitle}"
+                    title="Play Demo Video"
+                >
+                    <span class="thumbnail-play-btn-circle">
+                        <i class="fas fa-play" aria-hidden="true"></i>
+                    </span>
+                </button>
+            `;
+        };
+
         // Render preview grid on homepage (index.html) - Featured Activities
         const renderPreviewGrid = (grid, activities) => {
             if (!grid) return;
@@ -1088,13 +1136,15 @@
                     </span>
                 `;
 
+                const thumbnailPlayBtnHtml = buildThumbnailPlayButton(activity, links, category);
+
                 let mediaHtml = '';
                 if (isMobile) {
                     const screen1 = screenshots[0] || 'assets/images/works/diunotes1.jpg';
                     const screen2 = screenshots[1] || screenshots[0] || 'assets/images/works/diunotes2.jpg';
 
                     mediaHtml = `
-                        <div class="featured-media-area">
+                        <div class="featured-media-area project-video-stage" data-video-stage="true">
                             <div class="featured-phones-container">
                                 <div class="featured-phone-mockup featured-phone-mockup-left">
                                     <div class="featured-phone-notch" aria-hidden="true"></div>
@@ -1109,6 +1159,7 @@
                                     </div>
                                 </div>
                             </div>
+                            ${thumbnailPlayBtnHtml}
                             ${statusBadgeHtml}
                         </div>
                     `;
@@ -1133,8 +1184,9 @@
                                         <i class="fas fa-chevron-right"></i>
                                     </div>
                                 </div>
-                                <div class="featured-browser-viewport">
+                                <div class="featured-browser-viewport project-video-stage" data-video-stage="true">
                                     <img src="${screen}" alt="${activity.title} preview" loading="lazy" class="featured-browser-img" onerror="this.onerror=null;this.src='${fallbackUri}';">
+                                    ${thumbnailPlayBtnHtml}
                                 </div>
                             </div>
                             ${statusBadgeHtml}
@@ -1147,30 +1199,7 @@
 
                 // Links (Github Code, Demo Video, Live/Play Store)
                 const linksHtml = links.map((link) => {
-                    const lLower = (link.label || '').toLowerCase();
-                    const uLower = (link.url || '').toLowerCase();
-                    let iconClass = 'fas fa-arrow-up-right-from-square';
-                    let isPrimary = false;
-                    let isVideo = false;
-
-                    if (lLower.includes('github') || uLower.includes('github.com')) {
-                        iconClass = 'fab fa-github';
-                    } else if (lLower.includes('video') || lLower.includes('demo') || uLower.includes('vimeo')) {
-                        iconClass = 'fas fa-circle-play';
-                        isVideo = true;
-                    } else if (uLower.includes('youtube.com') || uLower.includes('youtu.be') || lLower.includes('youtube')) {
-                        iconClass = 'fab fa-youtube';
-                        isVideo = true;
-                    } else if (lLower.includes('play') || lLower.includes('store') || uLower.includes('google.com')) {
-                        iconClass = 'fab fa-google-play';
-                        isPrimary = true;
-                    } else if (lLower.includes('game') || category === 'game') {
-                        iconClass = 'fas fa-gamepad';
-                        isPrimary = true;
-                    } else if (lLower.includes('live') || lLower.includes('visit') || lLower.includes('website')) {
-                        iconClass = 'fas fa-external-link-alt';
-                        isPrimary = true;
-                    }
+                    const { iconClass, isPrimary, isVideo } = classifyProjectLink(link, category);
 
                     const safeHref = link.url && link.url.trim() ? link.url : '#';
                     const videoAttr = isVideo ? `data-video-action="true" data-project-id="${activity.id || ''}" data-video-url="${link.url || ''}"` : '';
@@ -1353,24 +1382,9 @@
 
                 // Build Links HTML
                 const linksHtml = links.map((link, lIdx) => {
+                    let { iconClass, isVideo } = classifyProjectLink(link, category);
                     const lLower = (link.label || '').toLowerCase();
-                    const uLower = (link.url || '').toLowerCase();
-                    let iconClass = 'fas fa-arrow-up-right-from-square';
-                    let isVideo = false;
-
-                    if (lLower.includes('github') || uLower.includes('github.com')) {
-                        iconClass = 'fab fa-github';
-                    } else if (lLower.includes('video') || lLower.includes('demo') || uLower.includes('vimeo')) {
-                        iconClass = 'fas fa-circle-play';
-                        isVideo = true;
-                    } else if (uLower.includes('youtube.com') || uLower.includes('youtu.be') || lLower.includes('youtube')) {
-                        iconClass = 'fab fa-youtube';
-                        isVideo = true;
-                    } else if (lLower.includes('play') || lLower.includes('store') || uLower.includes('google.com')) {
-                        iconClass = 'fab fa-google-play';
-                    } else if (lLower.includes('game') || category === 'game') {
-                        iconClass = 'fas fa-gamepad';
-                    } else if (lLower.includes('live') || lLower.includes('web') || lLower.includes('site')) {
+                    if (!isVideo && !lLower.includes('github') && !lLower.includes('play') && !lLower.includes('store') && !lLower.includes('game') && category !== 'game') {
                         iconClass = 'fas fa-arrow-up-right-from-square';
                     }
 
@@ -1390,13 +1404,14 @@
                 // Build Media HTML
                 let mediaHtml = '';
                 const fallbackUri = getFallbackSvgDataUri(project.title, category);
+                const thumbnailPlayBtnHtml = buildThumbnailPlayButton(project, links, category);
 
                 if (isMobile) {
                     const screen1 = screenshots[0] || 'assets/images/works/diu-app-1.png';
                     const screen2 = screenshots[1] || screenshots[0] || 'assets/images/works/diu-app-2.png';
 
                     mediaHtml = `
-                        <div class="showcase-media showcase-media-mobile">
+                        <div class="showcase-media showcase-media-mobile project-video-stage" data-video-stage="true">
                             <div class="phones-wrapper">
                                 <div class="phone-frame phone-frame-left">
                                     <div class="phone-screen">
@@ -1409,6 +1424,7 @@
                                     </div>
                                 </div>
                             </div>
+                            ${thumbnailPlayBtnHtml}
                         </div>
                     `;
                 } else {
@@ -1432,8 +1448,9 @@
                                         <i class="fas fa-chevron-right"></i>
                                     </div>
                                 </div>
-                                <div class="browser-viewport">
+                                <div class="browser-viewport project-video-stage" data-video-stage="true">
                                     <img src="${screen}" alt="${project.title} - browser preview" loading="lazy" class="browser-img" onerror="this.onerror=null;this.src='${fallbackUri}';">
+                                    ${thumbnailPlayBtnHtml}
                                 </div>
                             </div>
                         </div>
@@ -1495,16 +1512,25 @@
                 }
 
                 const handleVideoClick = (event) => {
+                    const closeBtn = event.target.closest('[data-video-close="true"]');
+                    if (closeBtn) {
+                        event.preventDefault();
+                        const cardEl = closeBtn.closest('article');
+                        stopInlineVideo(cardEl);
+                        return;
+                    }
+
                     const videoBtn = event.target.closest('[data-video-action="true"]');
                     if (videoBtn) {
                         event.preventDefault();
+                        const cardEl = videoBtn.closest('article');
                         const videoUrl = videoBtn.dataset.videoUrl || '';
                         const projectId = videoBtn.dataset.projectId;
                         const project = allActivities.find((p) => (p.id || '') === projectId) || {
-                            title: videoBtn.closest('article')?.querySelector('h2, h3')?.textContent?.trim() || 'Project Demo',
+                            title: cardEl?.querySelector('h2, h3')?.textContent?.trim() || 'Project Demo',
                             links: []
                         };
-                        openVideoModal(project, videoUrl);
+                        playInlineVideo(cardEl, project, videoUrl);
                     }
                 };
 
