@@ -118,42 +118,6 @@
 		]
 	},
 	{
-		"id": "hackdeck",
-		"title": "Hackdeck - A Notepad for Devs",
-		"category": "web",
-		"featured": true,
-		"description": "The collaborative board where devs draft project blueprints, plan tasks on a live Kanban board, chat in real time, and beat the hackathon clock.",
-		"stack": [
-			"HTML",
-			"CSS",
-			"JavaScript",
-			"supabase"
-		],
-		"status": "Completed",
-		"screenshots": [
-			"assets/images/works/hackdeck.png"
-		],
-		"links": [
-			{
-				"label": "Github Code",
-				"url": "https://github.com/oceanmallik/Hackdeck"
-			},
-			{
-				"label": "Access Hackdeck",
-				"url": "https://hackdeck.devs.surf/"
-			}
-		],
-		"contributors": [
-			{
-				"name": "Ocean Mallik",
-				"image": "assets/images/me.jpg",
-				"link": "https://github.com/oceanmallik",
-				"url": "https://github.com/oceanmallik",
-				"contribution": "Lead Developer"
-			}
-		]
-	},
-	{
 		"id": "team-artemis-26",
 		"title": "AEGIS",
 		"category": "web",
@@ -190,8 +154,44 @@
 				"image": "https://i.postimg.cc/MKPqvgP4/screenshot-2026-12-05-190706.png",
 				"link": "https://www.facebook.com/zeniabishash",
 				"url": "https://www.facebook.com/zeniabishash",
-				"contribution": "Team Lead, research & communication"
+				"contribution": "Team Lead & communication"
 			},
+			{
+				"name": "Ocean Mallik",
+				"image": "assets/images/me.jpg",
+				"link": "https://github.com/oceanmallik",
+				"url": "https://github.com/oceanmallik",
+				"contribution": "Lead Developer"
+			}
+		]
+	},
+	{
+		"id": "hackdeck",
+		"title": "Hackdeck - A Notepad for Devs",
+		"category": "web",
+		"featured": true,
+		"description": "The collaborative board where devs draft project blueprints, plan tasks on a live Kanban board, chat in real time, and beat the hackathon clock.",
+		"stack": [
+			"HTML",
+			"CSS",
+			"JavaScript",
+			"supabase"
+		],
+		"status": "Completed",
+		"screenshots": [
+			"assets/images/works/hackdeck.png"
+		],
+		"links": [
+			{
+				"label": "Github Code",
+				"url": "https://github.com/oceanmallik/Hackdeck"
+			},
+			{
+				"label": "Access Hackdeck",
+				"url": "https://hackdeck.devs.surf/"
+			}
+		],
+		"contributors": [
 			{
 				"name": "Ocean Mallik",
 				"image": "assets/images/me.jpg",
