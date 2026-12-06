@@ -72,6 +72,53 @@
 		]
 	},
 	{
+		"id": "pairdocs",
+		"title": "PairDocs: write in Markdown, collaborate and export in Word.",
+		"category": "web",
+		"featured": true,
+		"description": "A lightweight collaborative writing tool for group reports.",
+		"stack": [
+			"HTML",
+			"CSS",
+			"JavaScript",
+			"supabase"
+		],
+		"status": "Completed",
+		"screenshots": [
+			"assets/images/works/pairdocs.png"
+		],
+		"links": [
+			{
+				"label": "Github Code",
+				"url": "https://github.com/oceanmallik/Pairdocs"
+			},
+			{
+				"label": "Demo Video",
+				"url": "https://youtu.be/kflRbVnOUFw"
+			},
+			{
+				"label": "Try PairDocs",
+				"url": "https://pairdocs.devs.surf/"
+			}
+		],
+		"contributors": [
+			{
+				"name": "Ocean Mallik",
+				"image": "assets/images/me.jpg",
+				"link": "https://github.com/oceanmallik",
+				"url": "https://github.com/oceanmallik",
+				"contribution": "Lead Developer"
+			},
+			{
+				"name": "Tasnim Iffat Nimu",
+				"image": "https://i.postimg.cc/VsH63xzT/861301301-122184078062851958-1429027943745881867-n.jpg",
+				"link": "https://www.linkedin.com/in/tasnimnimu/",
+				"url": "https://www.linkedin.com/in/tasnimnimu/",
+				"contribution": "Narration & Idea Pitcher"
+			}
+		]
+	},
+	{
 		"id": "git-to-pdf",
 		"title": "git2PDF - Turn any repository into printable PDF",
 		"category": "web",
