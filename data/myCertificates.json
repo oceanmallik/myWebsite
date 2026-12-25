@@ -60,6 +60,16 @@
 		"alt": "SQL (Basic) Certificate from Hackerrank"
 	},
 	{
+		"title": "Godot Nodes and Scenes",
+		"featured": true,
+		"issuer": "coddy",
+		"category": "godot",
+		"icon": "fa fa-gamepad",
+		"verifyUrl": "https://coddy.tech/certifications/XMIPrl-godot-OIvBRm",
+		"image": "godotNodesAndScenes.png",
+		"alt": "Godot Nodes and Scenes"
+	},
+	{
 		"title": "2026 NASA Space Apps Challenge",
 		"featured": false,
 		"issuer": "Nasa",
