@@ -2512,8 +2512,41 @@ body.theme-soft .back-to-top-btn:hover {
     font-size: 1.05rem;
     line-height: 1.65;
     color: var(--text-muted);
+    margin-bottom: 1.05rem;
+    max-width: 540px;
+}
+
+.hero-motto {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 7px 14px;
     margin-bottom: 1.5rem;
     max-width: 540px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 8px;
+}
+
+.hero-motto-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', monospace, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+}
+
+.hero-motto-text {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-title);
+    line-height: 1.4;
 }
 
 /* Core Tech Stack Micro-Chips */
@@ -4576,6 +4609,10 @@ body.theme-soft .showcase-btn-video.is-active {
     line-height: 1.7;
     color: var(--text-muted);
     max-width: 580px;
+    margin-bottom: 1rem;
+}
+
+.about-hero-motto {
     margin-bottom: 1.35rem;
 }
 

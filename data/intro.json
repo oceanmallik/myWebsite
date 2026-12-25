@@ -9,7 +9,8 @@
     "lastName": "Mallik",
     "role": "Software Engineer in Training",
     "rolePrefix": ">>>",
-    "description": "Software Engineering student at DIU passionate about building native mobile apps, games and developer tools. Exploring computer systems and open-source software."
+    "description": "Software Engineering student at DIU passionate about building native mobile apps, games and developer tools. Exploring computer systems and open-source software.",
+    "motto": "Focused on quality product creation."
   },
   "tags": [
     { "name": "React Native", "icon": "fab fa-react" },

@@ -1927,6 +1927,17 @@
                 if (descEl && data.heading.description) {
                     descEl.textContent = data.heading.description;
                 }
+
+                const mottoText = data.heading.motto || data.motto;
+                const mottoEl = document.getElementById('hero-motto');
+                if (mottoEl && mottoText) {
+                    const textSpan = mottoEl.querySelector('.hero-motto-text');
+                    if (textSpan) {
+                        textSpan.textContent = mottoText;
+                    } else {
+                        mottoEl.textContent = mottoText;
+                    }
+                }
             }
 
             // 3. Tech Stack Tags / Chips
@@ -2153,6 +2164,17 @@
             const bioEl = document.getElementById('profile-bio');
             if (bioEl && profile.bio) {
                 bioEl.innerHTML = profile.bio;
+            }
+
+            // Motto
+            const profileMottoEl = document.getElementById('profile-motto');
+            if (profileMottoEl && profile.motto) {
+                const mottoTextSpan = profileMottoEl.querySelector('.hero-motto-text');
+                if (mottoTextSpan) {
+                    mottoTextSpan.textContent = profile.motto;
+                } else {
+                    profileMottoEl.textContent = profile.motto;
+                }
             }
 
             // Avatar
